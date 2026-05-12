@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-healthcare-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rag-healthcare-assistant
+  template:
+    metadata:
+      labels:
+        app: rag-healthcare-assistant
+    spec:
+      containers:
+        - name: api
+          image: rag-healthcare-assistant:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: rag-healthcare-assistant-config
+            - secretRef:
+                name: rag-healthcare-assistant-secrets
