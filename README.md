@@ -1,6 +1,6 @@
 # RAG Healthcare Assistant
 
-Spring Boot 3 backend scaffolded for Java 21 with JWT authentication, RBAC, PostgreSQL, Redis caching, audit logging, actuator health endpoints, and versioned REST APIs.
+Dockerized Python RAG API with PDF ingestion, pgvector hybrid retrieval, Redis caching, and GPT-4o-mini generation.
 
 ## Structure
 
@@ -8,15 +8,15 @@ Spring Boot 3 backend scaffolded for Java 21 with JWT authentication, RBAC, Post
 rag-healthcare-assistant/
 |-- backend/
 |   `-- app/
-|       `-- src/main/
-|-- tests/
-|   `-- java/
+|       |-- main.py
+|       |-- schemas.py
+|       `-- routers/
 |-- rag/
 |   |-- ingestion.py
 |   |-- retrieval.py
 |   |-- generation.py
 |   `-- tests/
-|-- Kubernetes/
+|-- kubernetes/
 |-- docs/
 |-- .github/workflows/
 |-- Dockerfile
@@ -26,39 +26,45 @@ rag-healthcare-assistant/
 `-- README.md
 ```
 
-## Run
+## Run (Docker Only)
 
-Local development without PostgreSQL/Redis uses the `local` Spring profile automatically:
+1. Create env file:
 
 ```bash
-./gradlew bootRun
+cp .env.example .env
 ```
 
-Or run the full stack:
+2. Set `OPENAI_API_KEY` in `.env`.
+
+3. Start all services:
 
 ```bash
 docker compose up --build
 ```
 
-Required services:
+API base URL: `http://localhost:8000/api/v1`
 
-- PostgreSQL on `localhost:5432`, database `healthcare_rag`
-- Redis on `localhost:6379`
+## Test APIs
 
-Override settings with environment variables such as `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `REDIS_HOST`, `JWT_SECRET`, and `JWT_ISSUER`.
+Ingest PDF:
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/ingest" \
+  -F "file=@/absolute/path/to/file.pdf"
+```
+
+Ask question:
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/ask" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Summarize key findings from uploaded documents","top_k":6}'
+```
 
 ## API
 
-- `POST /api/v1/auth/login`
-- `POST /api/v1/knowledge/ask`
-- `POST /api/v1/knowledge/ingest`
-- `GET /api/v1/knowledge/history`
-- `GET /api/v1/health`
-- `POST /api/v1/admin/reindex`
-- `GET /actuator/health`
-- Swagger UI: `/swagger-ui.html`
-
-Seed users:
-
-- `admin@example.com` / `admin123` with `ADMIN`
-- `clinician@example.com` / `clinician123` with `CLINICIAN`
+- `POST /api/v1/ingest`
+- `POST /api/v1/rag/ingest`
+- `POST /api/v1/ask`
+- `POST /api/v1/rag/ask`
+- `GET /health`

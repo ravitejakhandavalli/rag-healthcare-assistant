@@ -1,1 +1,20 @@
-# Python dependencies for optional RAG utilities.
+fastapi
+uvicorn
+langchain
+langchain-text-splitters
+langchain-openai
+langchain-text-splitters
+openai
+psycopg2
+pgvector
+redis
+python-jose
+passlib
+pydantic
+sqlalchemy
+alembic
+pdfplumber
+python-multipart
+pytest
+httpx
+prometheus-client
